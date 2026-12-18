@@ -31,9 +31,7 @@ option(AIBO_WITH_TLS "Enable HTTPS support via vendored mbedtls" ON)
 option(AIBO_BUILD_TESTS "Build test host (fake engine harness, native gcc/clang only, requires -DAIBO_64BIT=ON)" OFF)
 option(AIBO_WITH_AMXX "Build AMX Mod X module (i386 only)" ON)
 
-if(AIBO_BUILD_TESTS)
-  add_compile_definitions(YSTL_TESTS)
-endif()
+# YSTL_TESTS is scoped to tests/ and tests/host/ so the main aibo target builds with AutonomousBrain
 
 # android (ndk toolchain) fixes the abi for us: follow the pointer size instead of
 # the manual flag, so the parent never has to force AIBO_64BIT before adding us
@@ -254,16 +252,18 @@ if(AIBO_BUILD_TESTS AND NOT IS_ZIG AND AIBO_64BIT AND AIBO_NATIVE
   enable_testing()
   add_subdirectory(tests)
 
-  aibo_configure_target(aibo_static STRICT DIST)
-  if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    set_source_files_properties(src/copycat/copycat_core.cpp src/copycat/copycat_lite.cpp src/copycat/copycat_routes.cpp src/copycat/copycat_dialogue.cpp src/copycat/copycat_final.cpp src/copycat/copycat_aim.cpp
-      TARGET_DIRECTORY aibo_static PROPERTIES COMPILE_OPTIONS "-w")
-    set_source_files_properties(src/human_autonomous.cpp
-      TARGET_DIRECTORY aibo_static PROPERTIES COMPILE_OPTIONS "-Wno-effc++;-Wno-zero-as-null-pointer-constant")
-  endif()
+  if(TARGET aibo_static)
+    aibo_configure_target(aibo_static STRICT DIST)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+      set_source_files_properties(src/copycat/copycat_core.cpp src/copycat/copycat_lite.cpp src/copycat/copycat_routes.cpp src/copycat/copycat_dialogue.cpp src/copycat/copycat_final.cpp src/copycat/copycat_aim.cpp
+        TARGET_DIRECTORY aibo_static PROPERTIES COMPILE_OPTIONS "-w")
+      set_source_files_properties(src/human_autonomous.cpp
+        TARGET_DIRECTORY aibo_static PROPERTIES COMPILE_OPTIONS "-Wno-effc++;-Wno-zero-as-null-pointer-constant")
+    endif()
 
-  if(NOT AIBO_WINXP)
-    target_link_libraries(aibo_static PRIVATE ystl_printf)
+    if(NOT AIBO_WINXP)
+      target_link_libraries(aibo_static PRIVATE ystl_printf)
+    endif()
   endif()
 endif()
 

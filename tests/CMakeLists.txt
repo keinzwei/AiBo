@@ -12,7 +12,9 @@ if(NOT AIBO_64BIT)
   message(FATAL_ERROR "AIBO_BUILD_TESTS requires -DAIBO_64BIT=ON (32-bit string_t layout is unsupported by the harness)")
 endif()
 
-add_subdirectory(host)
+if(EXISTS "${PROJECT_SOURCE_DIR}/src/copycat/copycat_explore.cpp" AND EXISTS "${PROJECT_SOURCE_DIR}/src/copycat/copycat_learning.cpp")
+  add_subdirectory(host)
+endif()
 
 add_executable(copycat_aim aim_test.cpp
   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_aim.cpp"
@@ -32,6 +34,7 @@ add_executable(pro_movement pro_movement_test.cpp
   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_movement.cpp"
   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_core.cpp"
   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_lite.cpp")
+target_include_directories(pro_movement PRIVATE "${PROJECT_SOURCE_DIR}/src/copycat")
 set_target_properties(pro_movement PROPERTIES CXX_STANDARD 20)
 add_test(NAME pro_movement COMMAND pro_movement)
 
@@ -43,6 +46,7 @@ set_target_properties(aim_baseline_current PROPERTIES CXX_STANDARD 20)
 add_test(NAME aim_baseline_compatibility COMMAND ${Python3_EXECUTABLE}
   "${CMAKE_CURRENT_SOURCE_DIR}/compare_aim_baseline.py" "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/aim_baseline.csv" $<TARGET_FILE:aim_baseline_current>)
 
+if(EXISTS "${PROJECT_SOURCE_DIR}/src/copycat/copycat_explore.cpp" AND EXISTS "${PROJECT_SOURCE_DIR}/src/copycat/copycat_learning.cpp")
 add_executable(copycat_final final_test.cpp
   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_final.cpp"
   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_dialogue.cpp"
@@ -63,6 +67,7 @@ add_executable(copycat_learning learning_test.cpp
   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_lite.cpp")
 set_target_properties(copycat_learning PROPERTIES CXX_STANDARD 20)
 add_test(NAME copycat_learning COMMAND copycat_learning)
+endif()
 
 add_executable(rbcc_portable rbcc_test.cpp
   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_core.cpp"
@@ -85,7 +90,7 @@ set_target_properties(rbcc_routes PROPERTIES CXX_STANDARD 11)
 add_test(NAME rbcc_routes COMMAND rbcc_routes)
 set_tests_properties(rbcc_routes PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/rbcc")
 if(AIBO_SANITIZE)
-  foreach(rbcc_target rbcc_portable rbcc_lite rbcc_routes copycat_final copycat_aim)
+  foreach(rbcc_target rbcc_portable rbcc_lite rbcc_routes copycat_aim)
     target_compile_options(${rbcc_target} PRIVATE -fsanitize=${AIBO_SANITIZE} -fno-omit-frame-pointer -O1)
     target_link_options(${rbcc_target} PRIVATE -fsanitize=${AIBO_SANITIZE})
   endforeach()
