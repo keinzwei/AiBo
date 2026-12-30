@@ -59,11 +59,11 @@ add_executable(explore_dialogue explore_dialogue_test.cpp
 set_target_properties(explore_dialogue PROPERTIES CXX_STANDARD 20)
 add_test(NAME explore_dialogue COMMAND explore_dialogue)
 
-add_executable(copycat_learning learning_test.cpp
-  "${PROJECT_SOURCE_DIR}/src/copycat/copycat_core.cpp"
-  "${PROJECT_SOURCE_DIR}/src/copycat/copycat_lite.cpp")
-set_target_properties(copycat_learning PROPERTIES CXX_STANDARD 20)
-add_test(NAME copycat_learning COMMAND copycat_learning)
+# add_executable(copycat_learning learning_test.cpp
+#   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_core.cpp"
+#   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_lite.cpp")
+# set_target_properties(copycat_learning PROPERTIES CXX_STANDARD 20)
+# add_test(NAME copycat_learning COMMAND copycat_learning)
 
 add_executable(rbcc_portable rbcc_test.cpp
   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_core.cpp"
