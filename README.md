@@ -1,41 +1,64 @@
-# AiBo — Artificial Intelligence Bot
+# AiBo - Artificial Intelligence Bot (6.0.0 FINAL | v9.3)
 
-**Human-inspired Counter-Strike 1.6 bots, built on YaPB and extended with local learning.**
+**Human-inspired Counter-Strike 1.6 Metamod bots with organic self-developing skill brains, distinct individual playstyles, Pro BHOP mechanics, and PureNav3D (`.TNAV`) navigation.**
 
-**AiBo creator and project maintainer: K9_einzwei** (GitHub: [keinzwei](https://github.com/keinzwei)).
+**Creator & Maintainer: K9_einzwei** (GitHub: [keinzwei](https://github.com/keinzwei))
 
-[![Version](https://img.shields.io/badge/version-5.0.0-blue)](https://github.com/keinzwei/AiBo/releases/tag/v5.0.0)
-[![Platform](https://img.shields.io/badge/release-Windows%20x86-0078D4)](https://github.com/keinzwei/AiBo/releases)
+[![Version](https://img.shields.io/badge/version-6.0.0%20FINAL%20(v9.3)-blue)](https://github.com/keinzwei/AiBo/releases/tag/v6.0.0)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x86%20(Metamod)-0078D4)](https://github.com/keinzwei/AiBo/releases/tag/v6.0.0)
+[![Navigation](https://img.shields.io/badge/nav-PureNav3D%20.TNAV%20v5-orange)](#purenav3d-tnav-v5-navigation)
+[![Fair Play](https://img.shields.io/badge/perception-100%25%20Fair%20Human-brightgreen)](#fair-play-architecture)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green)](LICENSE)
 
-[Download installer](https://github.com/keinzwei/AiBo/releases/tag/v5.0.0) · [Bahasa Indonesia](README.id.md) · [Build guide](docs/human-copycat/BUILD.md) · [Credits](CREDITS.md)
+[Download v6.0.0 (v9.3)](https://github.com/keinzwei/AiBo/releases/tag/v6.0.0) | [Bahasa Indonesia](README.id.md) | [Build Guide](docs/human-copycat/BUILD.md) | [Credits](CREDITS.md)
 
-AiBo combines YaPB's navigation and tactical foundation with the Human Copycat extension: controlled aim, observed human movement, lightweight online learning, geometry exploration and persistent match experience. It runs locally inside the game, without a cloud AI service, GPU, downloaded language model or API subscription.
+AiBo 6.0.0 FINAL (**v9.3**) is an independent Counter-Strike 1.6 Metamod bot engine built on YaPB and extended with the **Human Copycat**, **Apex Omniscience**, **Individuality Brain**, and **PureNav3D** subsystems. Every bot runs 100% locally inside the GoldSrc engine - no cloud AI, no GPU, no external API, and no wallhack or physics cheats.
 
-This repository publishes **AiBo 5.0.0**, an independent community fork, not an official YaPB release.
+> This repository publishes **AiBo 6.0.0 FINAL (v9.3)**, an independent community fork, not an official YaPB release.
 
-## Features
+## What's New in v9.3
 
-| Area | Implementation |
+- **Individual Character Profiles & Organic Self-Developing Brain (`copycat_individuality`)** - Eliminates uniform "clone-brain" bots. Each bot develops its own unbounded aim precision, per-weapon recoil mastery, BHOP rhythm, jiggle/wide-swing peek timing, and tactical personality across 8 archetypes, 7 BHOP styles, 5 spray styles, and 5 peek styles.
+- **Persistent Disk Learning (`addons/AiBo/data/`)** - Both per-bot `BotCharacterBrain` files (`brains/<name>.brain`) and team-level `ApexOmniscienceBrain` state (`omniscience_v9.dat`: opponent tendencies, formation Q-values, and bot-discovered grenade lineups) automatically save across rounds and reload after server restarts.
+- **Two Visibly Distinct Pro BHOP Styles (`copycat_bhop` & `copycat_aim`)**:
+ - **`ParkourKnifeFlow`** - Pulls Knife mid-round across all primaries (AWP, AK-47, M4A1) with zero cooldown and zero accidental pistol picks, executes slope-safe mid-air apex duck-tucks, locks crosshair at 0-degree head-level, and snaps straight back to primary before combat corners (`PreCornerPrimaryDraw`).
+ - **`PhoonCurveCarve`** - Gun-out aggressive entry hops featuring alternating +/-9.5-degree S-wave curve carving, boosted air-strafe lead, 1.30x wrist sweep, and wide corner-wraps.
+- **PureNav3D `.TNAV` v5 Navigation (`nav_mesh` & `pure_nav_bridge`)** - 100% replaces legacy `.GRAPH` files with 3D flood-fill `.TNAV` generation (`max_cells = 24000`), flat crate/sill high-step probes (`normal.z >= 0.85`, `dz <= 62u`), preserved upward `NAV_JUMP`/`NAV_WINDOW` links (fixing inside-to-outside `de_dust2` B Window climbs), and `.TNAV`-grounded dynamic `SiteA` / `SiteB` / `Mid` team callouts.
+- **Bidirectional RL & Live Formation Adaptation (`human_movement` & `copycat_omniscience`)** - Real reaction-time tracking, hit/miss HP-delta feedback, combat-death loss reinforcement, and live cross-round `reinforceFormationOutcome()` updates.
+- **C4 Bomb Carrier Reliability (`human_autonomous`)** - Living Terrorists carrying C4 before plant never trigger `SaveWeapon` or loop in T-Spawn, backed by a 4.5s anti-loop alternate-bombsite switcher cleanly reset every round.
+- **FastLadder Wiring & Extended Server Stay** - Diagonal `FastLadder` speed-climbing is active on ladders, and bots stay in matches longer without mid-round disconnects.
+
+## Core Architecture & Features
+
+| Subsystem | Key Capabilities |
 | --- | --- |
-| Hybrid navigation | Native `.GRAPH` navigation, observed human routes and geometry exploration with floor, clearance, connection and progress checks. This version still uses graphs. |
-| Dust2 CT patrols | Situation-dependent searches through Tunnel, T-Spawn and Pit, with rotating patrol participation. Some CTs remain on objectives; enemy contact and urgent bomb tasks take priority. |
-| Human Aim | Reaction delay, bounded turning, aim variation, recoil handling, tapping, bursts, spray control, counter-strafe, preaim and scoped AWP behavior. Hits remain subject to the game engine. |
-| 42 player-inspired profiles | AWP/rifle preferences and simulated ability weights based on documented historical HLTV rankings. NEO/f0rest favor rifles; GuardiaN/kennyS favor affordable AWP purchases. |
-| Local learning | Tabular reinforcement learning, human demonstration priors, bot-versus-bot updates, persistent experience, observed opponent adaptation and shared team formation learning. |
-| Tactical variety | Opening formations, strategy variation, smoke around objectives, physical boosting where player collision permits, and location/strategy memory. |
-| Personalities and dialogue | Simulated competitive moods and local procedural conversations in 16 profile languages, using authored grammar. |
-| Persistent data | Validated files for demonstrations, routes, learning, exploration, strategy memory and aim calibration. No personal gameplay dataset is bundled. |
-| Windows installer | Game-folder checks, plugin configuration merging, numbered `.bak` backups, rollback handling and preservation of custom graphs. |
-| Complete source | C++ code, vendored dependencies, configurations, installer code, tests and build instructions. |
+| **Individuality Brain** (`src/copycat/copycat_individuality.*`) | 8 archetypes (`OneTapVirtuoso`, `SprayArtisan`, `FerrariEntry`, `AwpFlickMaster`, `SilentLurker`, `DisciplinedAnchor`, `KreedzProdigy`, `ClutchWildcard`), continuous unbounded skill evolution, and persistent `.brain` disk files. |
+| **Apex Omniscience** (`src/copycat/copycat_omniscience.*`) | Shared tactical blackboard with realistic 0.35-0.65s comms delay, `.TNAV`-based `SiteA`/`SiteB`/`Mid` callouts, self-evolving CT/T formations, 7-map evolvable utility lineups + live lineup discovery on any map, and 3D pie-slicing pre-aim. |
+| **Pro Movement & BHOP** (`src/copycat/copycat_bhop.*`, `copycat_pro_tech.*`, `src/human_movement.cpp`) | Single-authority first-person locomotion, 7 BHOP styles (including `PhoonCurveCarve` and `ParkourKnifeFlow`), jiggle peek, Ferrari wide-swing, crouch-peek, obstacle-aware air-strafing, and `FastLadder` climbs. |
+| **Human Aim & Weapon Switching** (`src/copycat/copycat_aim.*`) | Human optical mouse kinematics, reaction delay, per-weapon learned recoil control, counter-strafe braking, scoped AWP rules, post-kill quick-switch, and unified knife-mobility switching for AWP/AK-47/M4A1. |
+| **PureNav3D `.TNAV` v5** (`src/nav_mesh.cpp`, `src/pure_nav_bridge.cpp`) | Automatic 3D flood-fill navmesh generation with zero legacy `.GRAPH` files, funnel string-pulling, crate/window jump preservation, and SIMA-2 area risk decay. |
 
-## Install on Windows
+## Fair Play Architecture
 
-1. Download **`AiBo-5.0.0-Setup.exe`** from [Releases](https://github.com/keinzwei/AiBo/releases/tag/v5.0.0).
-2. Close Counter-Strike and HLDS.
-3. Run the installer and select your Counter-Strike folder or its `cstrike` folder.
-4. Start a map and check the console:
+AiBo is engineered around **100% fair human-perception rules**:
+- **Zero wallhack** - Bots only react to enemies confirmed via live line-of-sight traces or teammate callouts delayed by 0.35-0.65s.
+- **Zero physics cheats** - Movement, BHOP, air-strafing, and ladder climbs operate purely through standard GoldSrc client inputs (`forward`, `side`, `angles`, `IN_JUMP`, `IN_DUCK`).
+- **Strict AWP discipline** - Preserves realistic scoping, shot pacing, and close-range sidearm transitions.
 
+## Installation (Windows / Metamod)
+
+1. Download the release package from **[Releases v6.0.0](https://github.com/keinzwei/AiBo/releases/tag/v6.0.0)**.
+2. Close Counter-Strike 1.6 / HLDS completely.
+3. Copy `AiBo.dll` into:
+   ```text
+   cstrike/addons/AiBo/bin/AiBo.dll
+   ```
+4. Register AiBo in `cstrike/addons/metamod/plugins.ini`:
+   ```text
+   win32 addons/AiBo/bin/AiBo.dll
+   ```
+5. *(Recommended when upgrading from older `.TNAV` versions)* Delete old `cstrike/addons/AiBo/nav/*.tnav` files so **`.TNAV` v5** regenerates cleanly on map load.
+6. Launch a map and verify in the game console:
    ```text
    aibo version
    aibo_human_status
@@ -44,84 +67,53 @@ This repository publishes **AiBo 5.0.0**, an independent community fork, not an 
    aibo_final_status
    ```
 
-The full Windows package supplies the runtime components used by the installer. The game itself is not included. Replaced files are backed up as `.bak`, `.bak.1`, and so on. The supplied `autobuy.txt` and `listenserver.cfg` are installed unchanged; review their settings if you maintain a customized server.
+### Persistent Data Directories
 
-The DLL is installed at `cstrike/addons/AiBo/bin/AiBo.dll`. Its Metamod entry is:
+AiBo automatically creates and maintains these folders under `cstrike/addons/AiBo/`:
 
-```text
-win32 addons/AiBo/bin/AiBo.dll
-```
-
-Use the installer for its backup and configuration-merge behavior. A 32-slot server allows up to 31 bots alongside one human. Physical boosting needs compatible collision/Semiclip settings.
-
-## Settings
-
-Edit `cstrike/addons/AiBo/conf/AiBo.cfg` for persistent changes.
-
-| Setting | Default | Purpose |
-| --- | ---: | --- |
-| `aibo_human_aim_level` | `100` | Global Pro aim ceiling; `-1` selects adaptive mode. |
-| `aibo_human_aim_skill` | `100` | Base aim skill. |
-| `aibo_human_reaction_skill` | `100` | Base reaction skill. |
-| `aibo_human_pro_profiles` | `1` | Profile weapon roles. |
-| `aibo_human_hltv_skill` | `1` | Profile ability weighting. |
-| `aibo_human_ct_patrol` | `1` | CT search patrols on Dust2. |
-| `aibo_learning` | `1` | Local learning system. |
-
-Player names and rankings are simulation references, without endorsement or measured equivalence to real players. The ranking-to-ability conversion is AiBo's own design.
-
-## Learning
-
-- **Reinforcement learning:** movement decisions receive bounded rewards from combat and round outcomes.
-- **Imitation learning:** eligible human inputs contribute action priors and reusable demonstrations/routes.
-- **Self-play:** ordinary bot-versus-bot matches provide online updates while the game runs.
-- **Lifelong learning:** map/environment-specific experience is saved and restored between sessions.
-- **Continual adaptation:** visible opponent behavior updates approach/hold estimates.
-- **Multi-agent learning:** teammates share experience and adjust a small set of opening formations.
-
-These mechanisms use local tables and summaries, not neural networks. Self-play does not create an offline training farm. Learning quality depends on experience and does not guarantee a higher win rate. See the [learning guide](LEARNING-ID.md) for controls and limits.
-
-## Build
-
-Requirements: **CMake 3.22+, a C++20 compiler, Python 3 and Ninja or Make**. Dependencies are vendored in `ext/`; this snapshot needs no submodule download.
-
-```sh
-cmake -S . -B build/test -G Ninja \
-  -DCMAKE_BUILD_TYPE=Debug -DAIBO_NATIVE=ON -DAIBO_64BIT=ON \
-  -DAIBO_BUILD_TESTS=ON -DAIBO_WITH_TLS=OFF \
-  -DAIBO_WITH_AMXX=OFF -DAIBO_LTO=OFF
-cmake --build build/test --parallel 4
-ctest --test-dir build/test --output-on-failure --timeout 90 --parallel 2
-```
-
-The [build guide](docs/human-copycat/BUILD.md) covers Windows x86, MinGW, MSVC and the installer. Source snapshots do not include compiled third-party runtime DLLs; the full Windows release package supplies the installer payload. Check the Actions tab for the actual status of the included CI workflow.
-
-## Documentation
-
-| Guide | Contents |
+| Path | Contents |
 | --- | --- |
-| [Release notes](RELEASE-4.3.5-ID.md) | Changes and defaults. |
-| [Human Copycat](HUMAN_COPYCAT.md) | Integration and persistent formats. |
-| [Human Aim](HUMAN-AIM-4.3.5-ID.md) | Aim, perception and movement. |
-| [Learning](LEARNING-ID.md) | Six local learning mechanisms. |
-| [Exploration and dialogue](EXPLORE-CHAT-ID.md) | Geometry and conversations. |
-| [Player profiles](PRO-PROFILES-4.3.5-ID.md) | Roles, rankings, sources and weighting. |
-| [Final systems](FINAL-GUIDE-ID.md) | Strategy memory and personalities. |
-| [Validation](docs/VALIDATION.md) | Test evidence and limits. |
-| [Build](docs/human-copycat/BUILD.md) | Bot and installer compilation. |
+| `nav/<map>.tnav` | PureNav3D v5 3D navmesh (auto-generated on first load) |
+| `data/brains/<bot>.brain` | Per-bot self-developed aim, spray, BHOP, peek, and tactical brain |
+| `data/omniscience_v9.dat` | Learned opponent tendencies, formation Q-values, and discovered grenade lineups |
 
-## Validation and limitations
+## Key Console Settings
 
-The supplied release records **293 passing code tests and 11 passing installer scenarios** on Linux, using a fake-engine harness and native installer core. These do not establish real-game pathfinding success, Windows installer UI behavior, compatibility with every mod or performance against professional players. The original Windows installer and DLL are distributed as supplied, with checksums.
+Edit `cstrike/addons/AiBo/conf/AiBo.cfg` for persistent server configuration:
 
-Routes must be physically reachable; geometry checks do not guarantee every map corner can be reached. Wallbang uses remembered legitimate contact rather than continuously refreshed hidden enemy coordinates. Game physics, spread, cooldown and server rules determine outcomes.
+| CVar | Default | Description |
+| --- | ---: | --- |
+| `aibo_human_aim_level` | `100` | Global Pro aim ceiling (`-1` enables adaptive mode). |
+| `aibo_human_aim_skill` | `100` | Base aim skill factor. |
+| `aibo_human_reaction_skill` | `100` | Base human reaction time skill factor. |
+| `aibo_human_pro_profiles` | `1` | Enables individual pro weapon roles and archetypes. |
+| `aibo_human_hltv_skill` | `1` | Enables profile ability weighting. |
+| `aibo_human_ct_patrol` | `1` | Enables dynamic CT site & map-control patrols. |
 
-## Credits and license
+## Building from Source (Win32 Cross-Compile)
 
-Created and maintained by **K9_einzwei** (GitHub: [keinzwei](https://github.com/keinzwei)). AiBo builds on **YaPB, jeefo and the YaPB contributors**, with **PODBot / Count Floyd** ancestry and the supplied **RealBot Human Copycat** extension. Graph authors and all dependency/runtime contributors retain their credits.
+AiBo 6.0.0 FINAL compiles cleanly on Linux for Windows x86 (`i386`) using MinGW-w64, CMake, and Ninja:
 
-The combined fork is **GPL-2.0-or-later**, as declared by the supplied notices. Components retain their own terms. Read [LICENSE](LICENSE), [NOTICE-AiBo.md](NOTICE-AiBo.md), [CREDITS.md](CREDITS.md) and notices under `ext/` and `cfg/addons/AiBo/licenses/`.
+```bash
+cmake -S . -B build-win32 -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/windows-x86-mingw.cmake \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DAIBO_WITH_AMXX=OFF
+cmake --build build-win32 -j$(nproc)
+python3 tools/check_dll.py build-win32/AiBo.dll
+```
 
-Counter-Strike and Half-Life belong to their respective rights holders. AiBo is an independent community project.
+Run the v9.3 unit & regression test suite natively with `g++`:
 
-Bug reports and contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Please report fork-specific issues here.
+```bash
+g++ -std=c++17 -O2 -fno-exceptions -Isrc -Iinc \
+  tests/triple_audit_v93_test.cpp \
+  src/copycat/copycat_core.cpp src/copycat/copycat_lite.cpp \
+  src/copycat/copycat_individuality.cpp src/copycat/copycat_omniscience.cpp \
+  src/copycat/copycat_aim.cpp src/copycat/copycat_bhop.cpp \
+  -o triple_audit_v93_test && ./triple_audit_v93_test
+```
+
+## License & Credits
+
+Licensed under **GPL-2.0-or-later** (see [LICENSE](LICENSE) and [COPYING.GPL-2.0](COPYING.GPL-2.0)). Built on the YaPB foundation; see [CREDITS.md](CREDITS.md) and [NOTICE-AiBo.md](NOTICE-AiBo.md) for full attribution.
