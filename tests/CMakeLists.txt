@@ -32,6 +32,7 @@ add_executable(pro_movement pro_movement_test.cpp
   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_movement.cpp"
   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_core.cpp"
   "${PROJECT_SOURCE_DIR}/src/copycat/copycat_lite.cpp")
+target_include_directories(pro_movement PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../src/copycat)
 set_target_properties(pro_movement PROPERTIES CXX_STANDARD 20)
 add_test(NAME pro_movement COMMAND pro_movement)
 
